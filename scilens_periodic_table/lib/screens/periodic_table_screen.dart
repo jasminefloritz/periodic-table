@@ -22,8 +22,6 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
 
   late AnimationController _animationController;
   Animation<Matrix4>? _zoomAnimation;
-
-  // Tracks active user interaction with the control pill for auto-opacity
   bool _isControlsActive = false;
 
   @override
@@ -83,13 +81,72 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
     _animationController.forward(from: 0);
   }
 
+  Widget _buildMiniButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onPressed,
+  }) {
+    return IconButton(
+      icon: Icon(icon, color: Colors.white, size: 20),
+      tooltip: tooltip,
+      onPressed: onPressed,
+      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+      padding: EdgeInsets.zero,
+    );
+  }
+
+  Widget _buildPointerAnnotation({
+    required String label,
+    required String value,
+  }) {
+    return Row(
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: const BoxDecoration(
+            color: Color(0xFF1E88E5),
+            shape: BoxShape.circle,
+          ),
+        ),
+        Container(
+          width: 12,
+          height: 1.5,
+          color: const Color(0xFF1E88E5).withOpacity(0.5),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: RichText(
+            overflow: TextOverflow.ellipsis,
+            text: TextSpan(
+              style: const TextStyle(fontSize: 15, color: Color(0xFF333333)),
+              children: [
+                TextSpan(
+                  text: "$label: ",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0D47A1),
+                  ),
+                ),
+                TextSpan(
+                  text: value,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     const double baseTileSize = 54.0;
     const double labelWidth = 32.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF0F7FF), // Subtle cool blue tint
+      backgroundColor: const Color(0xFFF0F7FF),
       appBar: AppBar(
         title: const Text(
           "Periodic Table",
@@ -101,10 +158,7 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                Color(0xFF1E88E5), // Vivid Blue
-                Color(0xFF0D47A1), // Deep Aegean/Navy Blue
-              ],
+              colors: [Color(0xFF1E88E5), Color(0xFF0D47A1)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -122,21 +176,169 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
           final elements = snapshot.data!;
 
           return Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(5.0),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(10),
               child: Column(
                 children: [
-                  //==========================================
+                  // ELEMENT GUIDE CARD
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF0D47A1).withOpacity(0.08),
+                          blurRadius: 15,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Card(
+                      color: Colors.white,
+                      elevation: 0,
+                      clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: BorderSide(
+                          color: const Color(0xFF1E88E5).withOpacity(0.18),
+                          width: 1.2,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "Element Guide",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF0D47A1),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            // Diagram Container
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 100,
+                                  height: 100,
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.teal.shade400,
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.teal.shade200.withOpacity(
+                                          0.5,
+                                        ),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      // Top Row: Atomic Number
+                                      const Text(
+                                        '1',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      // Center: Symbol
+                                      const Center(
+                                        child: Text(
+                                          'H',
+                                          style: TextStyle(
+                                            fontSize: 28,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white,
+                                            height: 1.0,
+                                          ),
+                                        ),
+                                      ),
+                                      // Bottom Row: Name & Atomic Mass
+                                      Column(
+                                        children: const [
+                                          Center(
+                                            child: Text(
+                                              'Hydrogen',
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.white,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          SizedBox(height: 1),
+                                          Center(
+                                            child: Text(
+                                              '1.008',
+                                              style: TextStyle(
+                                                fontSize: 9,
+                                                fontWeight: FontWeight.w400,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      _buildPointerAnnotation(
+                                        label: "Atomic Number",
+                                        value: "1",
+                                      ),
+                                      const SizedBox(height: 6),
+                                      _buildPointerAnnotation(
+                                        label: "Symbol",
+                                        value: "H",
+                                      ),
+                                      const SizedBox(height: 7),
+                                      _buildPointerAnnotation(
+                                        label: "Name",
+                                        value: "Hydrogen",
+                                      ),
+                                      const SizedBox(height: 4),
+                                      _buildPointerAnnotation(
+                                        label: "Atomic Mass",
+                                        value: "1.008",
+                                      ),
+                                      const SizedBox(height: 2),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
                   // LEGEND CARD
-                  //==========================================
                   PeriodicTableLegend(),
 
                   const SizedBox(height: 16),
-
-                  //==========================================
-                  // PERIODIC TABLE CARD (Enhanced Blue Styling)
-                  //==========================================
+                  // PERIODIC TABLE CARD
                   Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
@@ -161,7 +363,6 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
                       ),
                       child: Column(
                         children: [
-                          // Styled Gradient Header Container (Matched to AppBar)
                           Container(
                             padding: const EdgeInsets.symmetric(
                               vertical: 12,
@@ -169,10 +370,7 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
                             ),
                             decoration: const BoxDecoration(
                               gradient: LinearGradient(
-                                colors: [
-                                  Color(0xFF1E88E5), // Vivid Blue
-                                  Color(0xFF0D47A1), // Deep Aegean/Navy Blue
-                                ],
+                                colors: [Color(0xFF1E88E5), Color(0xFF0D47A1)],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
@@ -224,13 +422,10 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
                             thickness: 1,
                             color: const Color(0xFF1E88E5).withOpacity(0.12),
                           ),
-
-                          // Fixed Viewport Container
                           SizedBox(
                             height: 520,
                             child: Stack(
                               children: [
-                                // 1. Interactive Table Viewport
                                 InteractiveViewer(
                                   transformationController:
                                       _transformationController,
@@ -249,7 +444,6 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        // GROUP NUMBERS HEADER (1 - 18)
                                         Row(
                                           children: [
                                             const SizedBox(width: labelWidth),
@@ -275,7 +469,6 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
 
                                         const SizedBox(height: 4),
 
-                                        // MAIN TABLE WITH PERIOD NUMBERS (1 - 7)
                                         ...List.generate(7, (period) {
                                           return Row(
                                             children: [
@@ -389,8 +582,6 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
                                     ),
                                   ),
                                 ),
-
-                                // 2. Compact, Auto-Dimming Controls (Top-Right Corner)
                                 Positioned(
                                   top: 12,
                                   right: 12,
@@ -473,25 +664,30 @@ class _PeriodicTableScreenState extends State<PeriodicTableScreen>
     );
   }
 
-  /// Helper widget for rendering compact, non-intrusive icon buttons
-  Widget _buildMiniButton({
-    required IconData icon,
-    required String tooltip,
-    required VoidCallback onPressed,
+  Widget _buildDiagramAnnotation({
+    required String label,
+    required String value,
   }) {
-    return SizedBox(
-      width: 32,
-      height: 32,
-      child: IconButton(
-        padding: EdgeInsets.zero,
-        iconSize: 18,
-        icon: Icon(icon, color: Colors.white),
-        tooltip: tooltip,
-        onPressed: () {
-          setState(() => _isControlsActive = true);
-          onPressed();
-        },
-      ),
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          "$label: ",
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF0D47A1),
+          ),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF1E88E5),
+          ),
+        ),
+      ],
     );
   }
 }

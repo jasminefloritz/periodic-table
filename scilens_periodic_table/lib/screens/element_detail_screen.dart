@@ -36,9 +36,9 @@ class ElementDetailScreen extends StatelessWidget {
       case "metalloid":
         return Colors.green.shade400;
 
+      case "reactive nonmetal":
       case "diatomic nonmetal":
       case "polyatomic nonmetal":
-      case "reactive nonmetal":
       case "nonmetal":
         return Colors.teal.shade400;
 
@@ -80,9 +80,6 @@ class ElementDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ==========================================
-            // HEADER BANNER CARD (GRADIENT BACKGROUND)
-            // ==========================================
             Card(
               elevation: 3,
               shape: RoundedRectangleBorder(
@@ -141,11 +138,8 @@ class ElementDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // ==========================================
-            // ELEMENT PICTURE CARD (API & FAILSAFE IMAGE)
-            // ==========================================
             const Text(
-              'Sample / Image',
+              'Element Preview',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -171,10 +165,6 @@ class ElementDetailScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 20),
-
-            // ==========================================
-            // OVERVIEW & PROPERTIES (ENHANCED WHITE CARD)
-            // ==========================================
             Row(
               children: [
                 Icon(Icons.tune_rounded, color: themeColor, size: 22),
@@ -362,7 +352,6 @@ class ElementDetailScreen extends StatelessWidget {
   }
 }
 
-// Widget that dynamically queries APIs (Wikipedia REST API & PubChem) or falls back to Bohr model
 class _ApiElementImage extends StatefulWidget {
   final Color themeColor;
   final String elementName;
@@ -386,8 +375,6 @@ class _ApiElementImageState extends State<_ApiElementImage> {
   List<String> _imageUrls = [];
   int _currentUrlIndex = 0;
   bool _isLoading = true;
-
-  // Synthetic elements with no stable macroscopic image samples
   bool get _isSyntheticOrRadioactive =>
       widget.atomicNumber == 43 ||
       widget.atomicNumber == 61 ||
@@ -406,15 +393,11 @@ class _ApiElementImageState extends State<_ApiElementImage> {
     }
 
     final cleanName = widget.elementName.toLowerCase().trim();
-
-    // Direct static URLs ready immediately
     final pubChemUrl =
         'https://pubchem.ncbi.nlm.nih.gov/rest/pug/element/atomicnumber/${widget.atomicNumber}/PNG';
     final periodicTableUrl =
         'https://periodictable.com/Elements/300/${widget.paddedNum}.1.jpg';
     final imagesOfElementsUrl = 'https://images-of-elements.com/$cleanName.jpg';
-
-    // Fetch Wikipedia REST API with a tight 1.2s timeout to prevent UI freezes
     String? wikiImage;
     try {
       final wikiUrl = Uri.parse(
@@ -427,9 +410,7 @@ class _ApiElementImageState extends State<_ApiElementImage> {
         final data = json.decode(response.body);
         wikiImage = data['thumbnail']?['source'];
       }
-    } catch (_) {
-      // Fall through directly if Wikipedia network times out
-    }
+    } catch (_) {}
 
     final List<String> urls = [
       pubChemUrl,
@@ -468,7 +449,7 @@ class _ApiElementImageState extends State<_ApiElementImage> {
       _imageUrls[_currentUrlIndex],
       fit: BoxFit.cover,
       key: ValueKey(_imageUrls[_currentUrlIndex]),
-      cacheWidth: 600, // Downsamples image dimensions for fast GPU rendering
+      cacheWidth: 600,
       loadingBuilder: (context, child, loadingProgress) {
         if (loadingProgress == null) return child;
         return Center(
@@ -487,7 +468,7 @@ class _ApiElementImageState extends State<_ApiElementImage> {
   Widget _buildAtomicModelVisual() {
     return Container(
       width: double.infinity,
-      color: const Color(0xFF0F172A), // Slate 900
+      color: const Color(0xFF0F172A),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -526,7 +507,6 @@ class _ApiElementImageState extends State<_ApiElementImage> {
   }
 }
 
-// Custom Painter generating accurate Bohr Electron Shell Configurations
 class _BohrAtomPainter extends CustomPainter {
   final int atomicNumber;
   final Color color;

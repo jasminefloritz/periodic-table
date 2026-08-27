@@ -66,9 +66,7 @@ class ElementTile extends StatelessWidget {
       height: tileSize,
       child: Card(
         elevation: 2,
-        margin: const EdgeInsets.all(
-          1,
-        ), // Reduced outer margin to prevent layout drift
+        margin: const EdgeInsets.all(1),
         color: getCategoryColor(),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         child: GestureDetector(
